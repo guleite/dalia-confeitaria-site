@@ -286,35 +286,63 @@
     requestAnimationFrame(loopGiro);
   })();
 
-  /* ---------- 5. por dentro do bolo ---------- */
-  const camPalco = $('#camadasPalco'), linhas = $('#camadasLinhas'), camLista = $('#camadasLista'), camSec = $('#camadas');
-  const ns = 'http://www.w3.org/2000/svg';
+  /* ---------- 5. por dentro do bolo: uma lente que percorre as camadas ---------- */
+  const camSec = $('#camadas'), camFoto = $('#camadasFoto'), camQuadro = $('#camadasQuadro');
+  const lente = $('#camadasLente'), moldura = $('#camadasMoldura'), camIng = $('#camadasIng'), indice = $('#camadasIndice');
+  let camAtual = -1, camMexeu = 0, camTimer = null;
+  $('#camadasDica').textContent = matchMedia('(hover: hover)').matches
+    ? 'Passe o mouse pelo corte do bolo ou escolha uma camada.'
+    : 'Toque no corte do bolo ou escolha uma camada.';
   D.camadas.forEach((c, i) => {
-    const ponto = document.createElement('span'); ponto.className = 'camadas__ponto';
-    ponto.style.left = c.x + '%'; ponto.style.top = c.y + '%'; camPalco.appendChild(ponto);
-    const linha = document.createElementNS(ns, 'line');
-    linha.setAttribute('x1', c.x); linha.setAttribute('y1', c.y * .875);
-    linha.setAttribute('x2', c.lado === 'esq' ? -4 : 104); linha.setAttribute('y2', c.cy * .875);
-    linha.style.transitionDelay = (i * .15) + 's';
-    linhas.appendChild(linha);
     const li = document.createElement('li');
-    li.innerHTML = `<button class="cam"><img src="assets/img/${c.img}.webp" alt=""><div><b>${c.nome}</b><span>${c.txt}</span></div></button>`;
-    const b = li.firstChild;
-    b.style.transitionDelay = (.3 + i * .15) + 's';
-    b.addEventListener('click', () => { $$('.cam').forEach(x => x.classList.remove('ativa')); b.classList.add('ativa'); ponto.animate([{ scale: 1 }, { scale: 2 }, { scale: 1 }], { duration: 700 }); });
-    camLista.appendChild(li);
-    b._lado = c.lado; b._cy = c.cy;
+    li.innerHTML = `<button class="camada" aria-pressed="false"><span class="camada__n">0${i + 1}</span><span class="camada__nome">${c.nome}</span><span class="camada__txt"><span><i>${c.txt}</i></span></span></button>`;
+    li.firstChild.addEventListener('click', () => { camMexeu = performance.now(); mostrarCamada(i); });
+    indice.appendChild(li);
   });
-  function posicionarCamadas() {
-    $$('.cam').forEach(b => {
-      if (mobile()) { b.style.left = b.style.right = b.style.top = b.style.marginTop = ''; return; }
-      const pr = camPalco.getBoundingClientRect(), sr = camSec.getBoundingClientRect();
-      const top = pr.top - sr.top + pr.height * b._cy / 100;
-      b.style.top = top + 'px'; b.style.marginTop = (-b.offsetHeight / 2) + 'px';
-      if (b._lado === 'esq') { b.style.left = (pr.left - sr.left - 250) + 'px'; } else { b.style.left = (pr.right - sr.left + 20) + 'px'; }
-    });
+  const camBtns = $$('.camada', indice);
+  function mostrarCamada(i) {
+    if (i === camAtual || i < 0) return;
+    const dir = i > camAtual ? 1 : -1; camAtual = i;
+    const c = D.camadas[i], [x1, x2, y1, y2] = c.r;
+    camBtns.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    lente.style.clipPath = `inset(${y1}% ${100 - x2}% ${100 - y2}% ${x1}% round 6px)`;
+    Object.assign(moldura.style, { left: x1 + '%', top: y1 + '%', width: (x2 - x1) + '%', height: (y2 - y1) + '%' });
+    moldura.dataset.n = '0' + (i + 1);
+    camQuadro.style.transformOrigin = `${(x1 + x2) / 2}% ${(y1 + y2) / 2}%`;
+    camQuadro.style.transform = `scale(${mobile() ? 1.04 : 1.07})`;
+    // o ingrediente sai e volta girando ao lado da camada escolhida
+    const w = mobile() ? 13 : 14;
+    camIng.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .6 }], { duration: 200, fill: 'forwards' }).onfinish = () => {
+      if (camAtual !== i) return;
+      camIng.src = `assets/img/${c.img}.webp`;
+      Object.assign(camIng.style, { width: w + '%', left: Math.min(x2 + 1.5, 99 - w) + '%', top: ((y1 + y2) / 2) + '%' });
+      camIng.animate([{ opacity: 0, scale: .6, rotate: `${dir * -25}deg` }, { opacity: 1, scale: 1, rotate: '0deg' }], { duration: 650, easing: 'cubic-bezier(.22,1.3,.36,1)', fill: 'forwards' });
+    };
   }
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) camSec.classList.add('vivo'); }, { threshold: .3 }).observe(camPalco);
+  // qual camada está sob o mouse ou o dedo (em % da foto)
+  function camadaEm(e) {
+    const r = $('.camadas__bolo', camQuadro).getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+    if (x < 12 || x > 88 || y < 10 || y > 64) return -1;
+    if (x < 49) return y < 32.5 ? 0 : y < 43 ? 1 : 2; // lateral do bolo: chantilly, geleia e mousse por fora
+    const dist = k => { const [, , a, b] = D.camadas[k].r; return y < a ? a - y : y > b ? y - b : 0; };
+    if (camAtual >= 0 && dist(camAtual) < 1.2) return camAtual; // folga para não ficar trocando na divisa
+    let melhor = -1, menor = 1e9;
+    D.camadas.forEach((c, k) => { const d = dist(k); if (d < menor) { menor = d; melhor = k; } });
+    return melhor;
+  }
+  camFoto.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const k = camadaEm(e); if (k >= 0) { camMexeu = performance.now(); mostrarCamada(k); }
+  });
+  camFoto.addEventListener('click', e => { const k = camadaEm(e); if (k >= 0) { camMexeu = performance.now(); mostrarCamada(k); } });
+  // ao entrar na tela a lente acende e, se ninguém mexer, passa sozinha pelas camadas
+  new IntersectionObserver(([e]) => {
+    clearInterval(camTimer);
+    if (!e.isIntersecting) return;
+    camSec.classList.add('vivo'); if (camAtual < 0) mostrarCamada(0);
+    if (!calmo) camTimer = setInterval(() => { if (performance.now() - camMexeu > 7000) mostrarCamada((camAtual + 1) % D.camadas.length); }, 3400);
+  }, { threshold: .35 }).observe(camFoto);
 
   /* ---------- 6. vitrine em órbita ---------- */
   const cena = $('#orbitaCena'), orbita = $('#orbita'), grade = $('#grade');
@@ -438,7 +466,6 @@
     ff.grupo.setAttribute('transform', `rotate(${(innerHeight - fr.top) * .06})`);
   }
   addEventListener('scroll', () => requestAnimationFrame(rolar), { passive: true });
-  addEventListener('resize', () => { posicionarCamadas(); medirFaixa(); rolar(); });
-  posicionarCamadas(); rolar();
-  addEventListener('load', posicionarCamadas);
+  addEventListener('resize', () => { medirFaixa(); rolar(); });
+  rolar();
 })();

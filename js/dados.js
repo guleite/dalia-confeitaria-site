@@ -51,10 +51,11 @@ window.DALIA = {
   ],
 
   /* x, y = ponto na foto (em % da largura e da altura); lado = onde fica o cartão */
-  camadas: [
-    { nome: 'Chantilly', txt: 'Coroa de chantilly batido na hora, com bico pitanga.', img: 'ing-chantilly', x: 34, y: 24.6, lado: 'dir', cy: 20 },
-    { nome: 'Geleia de framboesa', txt: 'Framboesas cozidas devagar, com pouco açúcar.', img: 'ing-framboesa', x: 33, y: 38.3, lado: 'esq', cy: 33 },
-    { nome: 'Mousse de avelã', txt: 'Chocolate ao leite com pasta de avelã torrada.', img: 'ing-avela', x: 60, y: 42.5, lado: 'dir', cy: 47 },
-    { nome: 'Brownie', txt: 'Base úmida de chocolate meio amargo.', img: 'ing-brownie', x: 67, y: 55.4, lado: 'esq', cy: 60 },
+  camadas: [ // r = janela da camada na foto, em %: [esquerda, direita, topo, base]
+    { nome: 'Chantilly', txt: 'Coroa de chantilly batido na hora, com bico pitanga.', img: 'ing-chantilly', r: [13.5, 86, 12.5, 31] },
+    { nome: 'Geleia de framboesa', txt: 'Framboesas cozidas devagar, com pouco açúcar.', img: 'ing-framboesa', r: [51, 85.6, 30.4, 37.9] },
+    { nome: 'Mousse de avelã', txt: 'Chocolate ao leite com pasta de avelã torrada.', img: 'ing-avela', r: [51, 85.6, 37.7, 48.4] },
+    { nome: 'Crocante de avelã', txt: 'Avelãs caramelizadas e picadas, que estalam a cada garfada.', img: 'ing-avela', r: [46, 85.6, 47.9, 52.2] },
+    { nome: 'Brownie', txt: 'Base úmida de chocolate meio amargo.', img: 'ing-brownie', r: [46, 85.6, 51.9, 61.2] },
   ],
 };

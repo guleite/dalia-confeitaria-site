@@ -7,7 +7,7 @@ A marca, os produtos e os preços são fictícios; fotos e vídeos foram gerados
 - Faixa com as camadas do bolo passando junto com a frase
 - Sabores em tela cheia: a seção fica parada e cada trecho da rolagem mostra um sabor
 - Bolo que gira ao arrastar
-- Bolo por dentro, camada por camada
+- Bolo por dentro: uma lente percorre o corte e destaca cada camada, com o ingrediente ao lado
 - Vitrine em órbita (ou em grade) com detalhe de cada doce
 - Formulário em 8 passos que faz a dália desabrochar e envia o pedido pelo WhatsApp; "Quero esse sabor" já abre com o doce marcado
 

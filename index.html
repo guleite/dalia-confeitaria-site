@@ -114,18 +114,26 @@
   </div>
 </section>
 
-<!-- 5. POR DENTRO: cada camada aponta para o ingrediente -->
+<!-- 5. POR DENTRO: uma lente percorre as camadas do bolo -->
 <section class="camadas" id="camadas">
-  <div class="camadas__topo">
+  <div class="camadas__cabeca">
     <span class="etiqueta">Por dentro do bolo</span>
     <h2>Bolo Avelã &amp; Framboesa, <em>camada por camada.</em></h2>
-    <p>Toque em cada camada para ver o que vai nela.</p>
+    <p class="camadas__dica" id="camadasDica">Escolha uma camada.</p>
   </div>
-  <div class="camadas__palco" id="camadasPalco">
-    <img class="camadas__bolo" src="assets/img/bolo-avela-camadas.webp" alt="Bolo cortado mostrando as camadas: brownie, crocante, mousse de avelã, geleia de framboesa e chantilly" width="1400" height="1225">
-    <svg class="camadas__linhas" id="camadasLinhas" viewBox="0 0 100 87.5" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="camadas__foto" id="camadasFoto">
+    <div class="camadas__quadro" id="camadasQuadro">
+      <img class="camadas__bolo" src="assets/img/bolo-avela-camadas.webp" alt="Bolo cortado mostrando as camadas: chantilly, geleia de framboesa, mousse de avelã, crocante de avelã e brownie" width="1400" height="1225">
+      <div class="camadas__veu" aria-hidden="true"></div>
+      <div class="camadas__lente" id="camadasLente" aria-hidden="true"><img src="assets/img/bolo-avela-camadas.webp" alt="" width="1400" height="1225"></div>
+      <div class="camadas__moldura" id="camadasMoldura" aria-hidden="true"></div>
+      <img class="camadas__ing" id="camadasIng" src="assets/img/ing-chantilly.webp" alt="" aria-hidden="true">
+    </div>
   </div>
-  <ol class="camadas__lista" id="camadasLista"></ol>
+  <div class="camadas__lado">
+    <ol class="camadas__indice" id="camadasIndice" aria-label="Camadas do bolo"></ol>
+    <button class="btn btn--cacau" data-open-form data-produto="Bolo Avelã &amp; Framboesa">Quero este bolo</button>
+  </div>
 </section>
 
 <!-- 6. VITRINE EM ÓRBITA -->
