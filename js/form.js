@@ -11,7 +11,7 @@
     .sort((a, b) => (b.anel - a.anel) || (a.k - b.k)).map(o => o.p);
 
   const novo = () => ({ nome: '', ocasiao: '', data: '', dataTxt: '', pessoas: 30, produtos: [], entrega: '', bairro: '', orcamento: '', fone: '', obs: '' });
-  let st = novo(), passo = 0, mesVisto = null, ultimoLink = '';
+  let st = novo(), passo = 0, mesVisto = null, ultimoLink = '', autoProduto = null;
 
   const OCASIOES = [['🎂', 'Aniversário'], ['💍', 'Casamento'], ['🍼', 'Chá de bebê'], ['💼', 'Evento da empresa'], ['🎁', 'Presente'], ['☕', 'Só vontade de doce']];
   const ORCAMENTOS = ['Até R$ 300', 'R$ 300 a R$ 600', 'R$ 600 a R$ 1.000', 'Acima de R$ 1.000', 'Ainda não sei'];
@@ -79,7 +79,8 @@
         $$('.opcao', passoEl).forEach(b => b.addEventListener('click', () => {
           const v = b.dataset.v, k = st.produtos.indexOf(v);
           if (k >= 0) st.produtos.splice(k, 1); else st.produtos.push(v);
-          b.setAttribute('aria-pressed', k < 0); estourar(b);
+          autoProduto = null; // a escolha agora é da pessoa
+          b.setAttribute('aria-pressed', k < 0); estourar(b); mostrarEscolha();
         }));
       },
       ok: () => st.produtos.length > 0 || 'Escolha pelo menos um doce.',
@@ -218,8 +219,18 @@
     nav.hidden = false;
     btnVoltar.style.visibility = i === 0 ? 'hidden' : 'visible';
     btnAvancar.textContent = i === passos.length - 1 ? 'Enviar pelo WhatsApp' : 'Continuar';
-    florescer(i);
-    $('.form__corpo').scrollTop = 0;
+    florescer(i); mostrarEscolha();
+    passoEl.scrollTop = 0;
+  }
+  // o doce escolhido fica à vista desde a primeira pétala
+  function mostrarEscolha() {
+    const box = $('#formEscolha'), lista = st.produtos.map(n => D.produtos.find(p => p.nome === n)).filter(Boolean);
+    box.hidden = !lista.length || nav.hidden;
+    if (box.hidden) return;
+    const vis = lista.slice(0, 3), resto = lista.length - vis.length;
+    box.innerHTML = `<small>${lista.length > 1 ? 'Doces escolhidos' : 'Doce escolhido'}</small>` +
+      vis.map(p => `<span><img src="assets/img/${p.img}-p.webp" alt="">${p.nome}</span>`).join('') +
+      (resto > 0 ? `<em>e mais ${resto}</em>` : '');
   }
   function avancar() {
     const r = passos[passo].ok();
@@ -254,7 +265,7 @@
     ultimoLink = `https://wa.me/${D.whatsapp}?text=${encodeURIComponent(mensagem())}`;
     window.open(ultimoLink, '_blank', 'noopener');
     florescer(TOTAL);
-    nav.hidden = true;
+    nav.hidden = true; mostrarEscolha();
     passoEl.classList.remove('entra'); void passoEl.offsetWidth; passoEl.classList.add('entra');
     passoEl.innerHTML = `<div class="fim">
       <svg class="fim__check" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="50"/><path d="M34 57 l14 14 l28 -30"/></svg>
@@ -290,8 +301,12 @@
   window.abrirFormulario = function (produto) {
     focoAntes = document.activeElement;
     const terminou = nav.hidden && passoEl.innerHTML !== '';
-    if (terminou) { st = novo(); mesVisto = null; passo = 0; }
-    if (produto && D.produtos.some(p => p.nome === produto) && !st.produtos.includes(produto)) st.produtos.push(produto);
+    if (terminou) { st = novo(); mesVisto = null; passo = 0; autoProduto = null; }
+    if (produto && D.produtos.some(p => p.nome === produto)) {
+      // veio de "Quero esse sabor": troca o doce marcado automaticamente antes, sem acumular
+      if (autoProduto && autoProduto !== produto) st.produtos = st.produtos.filter(n => n !== autoProduto);
+      if (!st.produtos.includes(produto)) { st.produtos.push(produto); autoProduto = produto; }
+    }
     form.hidden = false; document.body.style.overflow = 'hidden';
     mostrar(passo);
   };

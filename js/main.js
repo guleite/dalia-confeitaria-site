@@ -129,21 +129,47 @@
   }
   (function loopHeroi(t) { quadroHeroi(t || 0); requestAnimationFrame(loopHeroi); })();
 
-  /* ---------- 2. frase em curva ---------- */
-  const curvaTexto = $('#curvaTexto'), curva = $('.curva');
-  function rolarCurva() {
-    const r = curva.getBoundingClientRect();
-    const p = clamp(1 - (r.top + r.height) / (innerHeight + r.height), 0, 1);
-    curvaTexto.setAttribute('startOffset', (-p * 45) + '%');
+  /* ---------- 2. faixa: as camadas do bolo passando com a frase ---------- */
+  const FRASE = ['bolos', 'cheesecakes', 'docinhos', 'café', 'feito à mão', 'para presentear', 'para celebrar'];
+  const CAMADAS = ['chocolate', 'framboesa', 'baunilha', 'pistache', 'topo'];
+  const faixa = $('.faixa'), trilho = $('#faixaTrilho');
+  const grupoFaixa = FRASE.map((p, i) => { const c = CAMADAS[i % CAMADAS.length]; return `<span>${p}</span><img class="faixa__camada faixa__camada--${c}" src="assets/montagem/${c}.webp" alt="" draggable="false">`; }).join('');
+  trilho.innerHTML = `<div class="faixa__grupo">${grupoFaixa}</div>`.repeat(3);
+  let fx = 0, fVel = 0, fDir = 1, fUltY = scrollY, fUltT = 0, fW = 0, fNaTela = false, fCamadas = [];
+  function medirFaixa() {
+    fW = trilho.firstElementChild.offsetWidth;
+    fCamadas = $$('.faixa__camada', trilho).map(im => ({ im, x: im.offsetLeft + im.offsetWidth / 2 }));
   }
+  medirFaixa(); if (document.fonts) document.fonts.ready.then(medirFaixa);
+  new IntersectionObserver(([e]) => { fNaTela = e.isIntersecting; }).observe(faixa);
+  function rolarFaixa() {
+    const dy = scrollY - fUltY; fUltY = scrollY;
+    if (dy) { fDir = dy > 0 ? 1 : -1; fVel = Math.min(fVel + Math.abs(dy) * 3, 700); }
+  }
+  (function loopFaixa(t) {
+    t = t || 0; const dt = Math.min(50, t - (fUltT || t)); fUltT = t;
+    if (fNaTela && fW && !calmo) {
+      fVel *= .94;
+      fx -= (34 + fVel) * fDir * dt / 1000; // anda sozinha e acelera com a rolagem
+      if (fx <= -fW) fx += fW;
+      if (fx > 0) fx -= fW;
+      trilho.style.transform = `translate3d(${fx}px,0,0)`;
+      const w = innerWidth;
+      fCamadas.forEach(o => { // as camadas sobem e descem como uma onda
+        const onda = Math.sin((o.x + fx) / w * Math.PI * 2.4 + t / 1100);
+        o.im.style.transform = `translateY(${onda * 6}px) rotate(${onda * 3.5}deg)`;
+      });
+    }
+    requestAnimationFrame(loopFaixa);
+  })();
 
   /* ---------- 3. sabores ---------- */
   const sab = $('#sabores'), sabImg = $('#saborImg'), lista = $('#saborLista');
-  let sabAtual = 0, sabTimer = null, sabMexeu = false;
+  let sabAtual = 0;
   D.sabores.forEach((s, i) => {
     const li = document.createElement('li');
     li.innerHTML = `<button aria-pressed="${i === 0}"><img src="assets/img/${s.img}.webp" alt=""><span>${s.palavra}</span></button>`;
-    li.firstChild.addEventListener('click', () => { sabMexeu = true; trocarSabor(i); });
+    li.firstChild.addEventListener('click', () => irSabor(i));
     lista.appendChild(li);
   });
   D.sabores.forEach(s => { const im = new Image(); im.src = `assets/img/${s.img}.webp`; });
@@ -161,33 +187,42 @@
     const nomeBox = $('#saborNomeBox');
     nomeBox.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${-dir * 50}px)` }], { duration: 320, easing: 'ease-in', fill: 'forwards' })
       .onfinish = () => {
+        if (sabAtual !== i) return;
         $('#saborPalavra').textContent = s.palavra; $('#saborNome').textContent = s.nome;
         $('#saborNum').textContent = `0${i + 1} / 0${D.sabores.length}`;
         nomeBox.animate([{ opacity: 0, transform: `translateX(${dir * 50}px)` }, { opacity: 1, transform: 'translateX(0)' }], { duration: 600, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards' });
       };
     sabImg.animate([{ opacity: 1, transform: 'translateY(0) rotate(0) scale(1)' }, { opacity: 0, transform: `translateY(60px) rotate(${dir * 14}deg) scale(.85)` }], { duration: 380, easing: 'ease-in', fill: 'forwards' })
       .onfinish = () => {
+        if (sabAtual !== i) return;
         sabImg.src = `assets/img/${s.img}.webp`; sabImg.alt = 'Fatia de ' + s.nome.toLowerCase();
         sabImg.animate([{ opacity: 0, transform: `translateY(-80px) rotate(${-dir * 18}deg) scale(.85)` }, { opacity: 1, transform: 'translateY(0) rotate(0) scale(1)' }], { duration: 800, easing: 'cubic-bezier(.22,1.2,.36,1)', fill: 'forwards' });
       };
     const info = $('#saborInfo');
     info.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 250, fill: 'forwards' }).onfinish = () => {
+      if (sabAtual !== i) return;
       $('#saborDesc').textContent = s.desc; $('#saborPreco').textContent = s.preco;
       $('#saborBtn').dataset.produto = s.nome;
       info.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, fill: 'forwards' });
     };
   }
-  // passa sozinho enquanto ninguém mexe
-  new IntersectionObserver(([e]) => {
-    clearInterval(sabTimer);
-    if (e.isIntersecting && !calmo) sabTimer = setInterval(() => { if (!sabMexeu) trocarSabor((sabAtual + 1) % D.sabores.length); }, 4200);
-  }, { threshold: .5 }).observe(sab);
-  // arrastar para o lado troca o sabor
+  // a seção fica presa na tela: cada trecho da rolagem mostra um sabor
+  function rolarSabores() {
+    const total = sab.offsetHeight - innerHeight; if (total <= 0) return;
+    const p = clamp(-sab.getBoundingClientRect().top / total, 0, 1);
+    $('#saborBarra').style.transform = `scaleX(${p})`;
+    trocarSabor(Math.min(D.sabores.length - 1, Math.floor(p * D.sabores.length)));
+  }
+  function irSabor(i) {
+    const total = sab.offsetHeight - innerHeight;
+    scrollTo({ top: scrollY + sab.getBoundingClientRect().top + (i + .5) / D.sabores.length * total, behavior: calmo ? 'auto' : 'smooth' });
+  }
+  // arrastar para o lado também troca o sabor
   let sx = null;
   sab.addEventListener('pointerdown', e => { sx = e.clientX; });
   sab.addEventListener('pointerup', e => {
     if (sx === null) return; const dx = e.clientX - sx; sx = null;
-    if (Math.abs(dx) > 60) { sabMexeu = true; trocarSabor((sabAtual + (dx < 0 ? 1 : -1) + D.sabores.length) % D.sabores.length); }
+    if (Math.abs(dx) > 60) irSabor(clamp(sabAtual + (dx < 0 ? 1 : -1), 0, D.sabores.length - 1));
   });
   // a fatia acompanha o mouse
   sab.addEventListener('pointermove', e => {
@@ -198,38 +233,56 @@
   });
 
   /* ---------- 4. giro: arraste para girar ---------- */
-  const N_GIRO = 60, gc = $('#giroCanvas'), gx = gc.getContext('2d'), giro = [];
-  let giroPos = 0, giroVel = 0, arrastando = false, giroVisto = false, giroUltX = 0, giroAuto = true;
+  // 72 quadros com passos iguais; o primeiro mostra a cascata de flores de frente
+  const N_GIRO = 72, FIM = N_GIRO - 1, gc = $('#giroCanvas'), gx = gc.getContext('2d'), giro = [];
+  let giroPos = 0, giroVel = 0, arrastando = false, giroVisto = false, giroUltX = 0, giroK = .1;
+  let giroAuto = true, giroFase = 0, giroSolto = 0;
   function carregarGiro() {
     if (giroVisto) return; giroVisto = true;
     for (let i = 0; i < N_GIRO; i++) { const im = new Image(); im.src = `assets/giro/g${String(i + 1).padStart(3, '0')}.webp`; giro[i] = im; if (i === 0) im.onload = () => desenharGiro(true); }
   }
   let giroQuadro = -1;
   function desenharGiro(forca) {
-    const L = N_GIRO * 2 - 2; // vai e volta
-    let p = ((Math.round(giroPos) % L) + L) % L;
-    const i = p < N_GIRO ? p : L - p;
-    const im = giro[i];
+    const i = clamp(Math.round(giroPos), 0, FIM), im = giro[i];
     if (!im || !im.complete || !im.naturalWidth || (i === giroQuadro && !forca)) return;
     giroQuadro = i;
-    gx.clearRect(0, 0, gc.width, gc.height);
-    const s = gc.width / im.naturalWidth * .84; // menor que o visor, para o bolo caber inteiro no círculo
-    gx.drawImage(im, (gc.width - im.naturalWidth * s) / 2, (gc.height - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s);
-    $('#giroRange').value = i / (N_GIRO - 1) * 100;
+    gx.drawImage(im, 0, 0, gc.width, gc.height); // os quadros já têm o fundo do visor, sem bordas
+    $('#giroRange').value = i / FIM * 100;
   }
+  function soltarGiro() { giroAuto = false; giroSolto = performance.now(); $('#giroDica').classList.add('some'); }
+  function retomarGiro() { giroAuto = true; giroFase = Math.acos(clamp(1 - 2 * giroPos / FIM, -1, 1)); }
   const visor = $('#giroVisor');
-  visor.addEventListener('pointerdown', e => { if (e.target.type === 'range') return; arrastando = true; giroAuto = false; giroUltX = e.clientX; visor.setPointerCapture(e.pointerId); $('#giroDica').classList.add('some'); });
-  visor.addEventListener('pointermove', e => { if (!arrastando) return; const dx = e.clientX - giroUltX; giroUltX = e.clientX; giroVel = dx * .14; giroPos += dx * .14; });
-  visor.addEventListener('pointerup', () => { arrastando = false; });
-  visor.addEventListener('pointercancel', () => { arrastando = false; });
-  $('#giroRange').addEventListener('input', e => { giroAuto = false; giroVel = 0; giroPos = e.target.value / 100 * (N_GIRO - 1); $('#giroDica').classList.add('some'); });
+  visor.addEventListener('pointerdown', e => {
+    if (e.target.type === 'range') return;
+    arrastando = true; soltarGiro(); giroVel = 0; giroUltX = e.clientX;
+    giroK = FIM / (visor.clientWidth * 1.2); // atravessar o visor gira o bolo quase todo
+    visor.setPointerCapture(e.pointerId);
+  });
+  visor.addEventListener('pointermove', e => {
+    if (!arrastando) return;
+    const dx = e.clientX - giroUltX; giroUltX = e.clientX;
+    const fora = giroPos < 0 || giroPos > FIM; // nas pontas o bolo resiste, sem pular
+    giroVel = dx * giroK; giroPos += giroVel * (fora ? .3 : 1);
+  });
+  const fimArraste = () => { if (!arrastando) return; arrastando = false; giroSolto = performance.now(); };
+  visor.addEventListener('pointerup', fimArraste);
+  visor.addEventListener('pointercancel', fimArraste);
+  $('#giroRange').addEventListener('input', e => { soltarGiro(); giroVel = 0; giroPos = e.target.value / 100 * FIM; });
   let giroNaTela = false;
   new IntersectionObserver(([e]) => { giroNaTela = e.isIntersecting; if (giroNaTela) carregarGiro(); }, { rootMargin: '400px' }).observe(visor);
   (function loopGiro() {
-    if (giroNaTela) {
-      if (!arrastando) { giroPos += giroVel; giroVel *= .94; if (giroAuto && !calmo) giroPos += .16; }
-      desenharGiro();
+    if (giroNaTela && !arrastando) {
+      if (giroAuto && !calmo) {
+        giroFase += .0045; // vai e volta devagar, freando antes de virar
+        giroPos = FIM * (.5 - .5 * Math.cos(giroFase));
+      } else {
+        giroPos += giroVel; giroVel *= .9;
+        if (giroPos < 0) { giroPos *= .8; giroVel = 0; }
+        if (giroPos > FIM) { giroPos = FIM + (giroPos - FIM) * .8; giroVel = 0; }
+        if (!calmo && Math.abs(giroVel) < .02 && performance.now() - giroSolto > 5000) retomarGiro();
+      }
     }
+    if (giroNaTela) desenharGiro();
     requestAnimationFrame(loopGiro);
   })();
 
@@ -380,12 +433,12 @@
     const y = scrollY;
     topo.classList.toggle('some', y > ultimoY && y > 300 && det.hidden);
     ultimoY = y;
-    rolarHeroi(); rolarCurva();
+    rolarHeroi(); rolarFaixa(); rolarSabores();
     const fr = finalSec.getBoundingClientRect();
     ff.grupo.setAttribute('transform', `rotate(${(innerHeight - fr.top) * .06})`);
   }
   addEventListener('scroll', () => requestAnimationFrame(rolar), { passive: true });
-  addEventListener('resize', () => { posicionarCamadas(); rolar(); });
+  addEventListener('resize', () => { posicionarCamadas(); medirFaixa(); rolar(); });
   posicionarCamadas(); rolar();
   addEventListener('load', posicionarCamadas);
 })();

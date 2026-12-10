@@ -65,12 +65,9 @@
   </div>
 </section>
 
-<!-- 2. FRASE EM CURVA -->
-<section class="curva" aria-label="feito à mão, para presentear, para celebrar">
-  <svg viewBox="0 0 1600 260" preserveAspectRatio="none" class="curva__svg">
-    <path id="curvaPath" d="M-100,170 C200,40 420,40 640,140 C860,240 1080,240 1300,120 C1440,50 1560,60 1700,110" fill="none"/>
-    <text><textPath href="#curvaPath" id="curvaTexto" startOffset="0%">feito à mão · para presentear · para celebrar · bolos · cheesecakes · docinhos · café · feito à mão · para presentear · para celebrar · bolos · cheesecakes · docinhos · café ·</textPath></text>
-  </svg>
+<!-- 2. FAIXA: as camadas do bolo passando com a frase -->
+<section class="faixa" aria-label="Bolos, cheesecakes, docinhos e café. Feito à mão, para presentear, para celebrar.">
+  <div class="faixa__trilho" id="faixaTrilho" aria-hidden="true"></div>
 </section>
 
 <!-- 3. SABORES: nome à esquerda, fatia no centro, detalhes à direita -->
@@ -89,7 +86,10 @@
       <p class="sabores__preco" id="saborPreco">Fatia R$ 26 · Inteiro a partir de R$ 220</p>
       <button class="btn btn--cacau" id="saborBtn" data-open-form data-produto="Bolo de pistache">Quero esse sabor</button>
     </div>
-    <ol class="sabores__lista" id="saborLista" aria-label="Escolha um sabor"></ol>
+    <div class="sabores__rodape">
+      <ol class="sabores__lista" id="saborLista" aria-label="Escolha um sabor"></ol>
+      <span class="sabores__barra" aria-hidden="true"><i id="saborBarra"></i></span>
+    </div>
   </div>
 </section>
 
@@ -225,6 +225,7 @@
     <aside class="form__flor">
       <svg id="formFlor" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
       <p class="form__progresso" id="formProgresso">Pétala 1 de 8</p>
+      <div class="form__escolha" id="formEscolha" hidden></div>
     </aside>
     <div class="form__corpo">
       <h2 class="sr" id="formTitulo">Montar encomenda</h2>
