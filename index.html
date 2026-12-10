@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dália — Confeitaria &amp; Café</title>
+  <meta name="description" content="Confeitaria boutique com café. Bolos, cheesecakes, docinhos para festa e cafés especiais. Encomendas pelo WhatsApp.">
+  <meta name="theme-color" content="#F5EEE4">
+  <link rel="icon" href="assets/brand/favicon.ico" sizes="48x48">
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
+  <link rel="preload" href="fonts/CormorantGaramond.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Jost.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- abertura: a dália desabrocha -->
+<div class="loader" id="loader" aria-hidden="true">
+  <svg class="loader__flower" id="loaderFlower" viewBox="-110 -110 220 220"></svg>
+  <p class="loader__txt">Confeitaria &amp; Café</p>
+</div>
+
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+
+<header class="topo" id="topo">
+  <a href="#inicio" class="topo__logo" aria-label="Dália, início"><img src="assets/brand/dalia_horizontal_principal.svg" alt="Dália Confeitaria &amp; Café" width="170" height="70"></a>
+  <nav class="topo__nav" aria-label="Seções">
+    <a href="#sabores">Sabores</a>
+    <a href="#giro">Girar o bolo</a>
+    <a href="#camadas">Por dentro</a>
+    <a href="#vitrine">Vitrine</a>
+  </nav>
+  <button class="btn btn--cacau topo__cta" data-open-form>Encomendar</button>
+</header>
+
+<main>
+
+<!-- 1. HERÓI: o chantilly vira flor conforme a pessoa rola -->
+<section class="heroi" id="inicio">
+  <div class="heroi__palco">
+    <canvas class="heroi__canvas" id="heroCanvas" aria-label="Chantilly sendo confeitado em forma de dália sobre um bolo"></canvas>
+    <div class="heroi__veu"></div>
+    <div class="heroi__falas">
+      <p class="fala fala--1"><span class="etiqueta">Dália · Confeitaria &amp; Café</span>Começa com um bolo liso.</p>
+      <p class="fala fala--2">Pétala por pétala,<br><em>o chantilly vira flor.</em></p>
+      <p class="fala fala--3">Cada doce é montado à mão,<br><em>para a sua festa.</em></p>
+      <div class="fala fala--4">
+        <h1>Doces que viram <em>lembrança.</em></h1>
+        <p class="heroi__sub">Bolos, cheesecakes, docinhos para festa e cafés especiais. Sob encomenda.</p>
+        <div class="heroi__botoes">
+          <button class="btn btn--cacau" data-open-form>Montar minha encomenda</button>
+          <a class="btn btn--linha" href="#vitrine">Ver a vitrine</a>
+        </div>
+      </div>
+    </div>
+    <div class="heroi__rolar"><span>Role para a flor nascer</span><i></i></div>
+  </div>
+</section>
+
+<!-- 2. FRASE EM CURVA -->
+<section class="curva" aria-label="feito à mão, para presentear, para celebrar">
+  <svg viewBox="0 0 1600 260" preserveAspectRatio="none" class="curva__svg">
+    <path id="curvaPath" d="M-100,170 C200,40 420,40 640,140 C860,240 1080,240 1300,120 C1440,50 1560,60 1700,110" fill="none"/>
+    <text><textPath href="#curvaPath" id="curvaTexto" startOffset="0%">feito à mão · para presentear · para celebrar · bolos · cheesecakes · docinhos · café · feito à mão · para presentear · para celebrar · bolos · cheesecakes · docinhos · café ·</textPath></text>
+  </svg>
+</section>
+
+<!-- 3. SABORES: cor, palavra e fatia mudam juntos -->
+<section class="sabores" id="sabores" data-sabor="0">
+  <div class="sabores__palco">
+    <p class="sabores__palavra" id="saborPalavra" aria-hidden="true">Pistache</p>
+    <div class="sabores__fatia">
+      <img id="saborImg" src="assets/img/fatia-pistache.webp" alt="Fatia de bolo de pistache" width="820" height="780">
+    </div>
+    <div class="sabores__info">
+      <span class="etiqueta" id="saborNum">01 / 04</span>
+      <h2 id="saborNome">Bolo de pistache</h2>
+      <p id="saborDesc">Três camadas de massa de pistache, creme de pistache e cobertura com pistache picado.</p>
+      <p class="sabores__preco" id="saborPreco">Fatia R$ 26 · Inteiro a partir de R$ 220</p>
+      <button class="btn btn--cacau" id="saborBtn" data-open-form data-produto="Bolo de pistache">Quero esse sabor</button>
+    </div>
+    <ol class="sabores__lista" id="saborLista" aria-label="Escolha um sabor"></ol>
+  </div>
+</section>
+
+<!-- 4. 360°: arraste para girar -->
+<section class="giro" id="giro">
+  <div class="giro__texto">
+    <span class="etiqueta">Assinatura da casa</span>
+    <h2>Bolo Dália, <em>de todos os lados.</em></h2>
+    <p>Dois andares de massa de baunilha, recheio de brigadeiro branco com frutas vermelhas e flores de chantilly feitas uma a uma.</p>
+    <ul class="giro__dados">
+      <li><b>Serve</b> 40 a 50 pessoas</li>
+      <li><b>Prazo</b> encomende com 7 dias</li>
+      <li><b>Valor</b> a partir de R$ 680</li>
+    </ul>
+    <button class="btn btn--cacau" data-open-form data-produto="Bolo Dália">Quero o Bolo Dália</button>
+  </div>
+  <div class="giro__visor" id="giroVisor">
+    <div class="giro__disco" aria-hidden="true"></div>
+    <canvas id="giroCanvas" width="900" height="900" aria-label="Bolo Dália girando. Arraste para os lados para girar."></canvas>
+    <div class="giro__dica" id="giroDica"><span class="giro__mao"></span>Arraste para girar</div>
+    <input type="range" class="giro__range" id="giroRange" min="0" max="100" value="0" aria-label="Girar o bolo">
+  </div>
+</section>
+
+<!-- 5. POR DENTRO: cada camada aponta para o ingrediente -->
+<section class="camadas" id="camadas">
+  <div class="camadas__topo">
+    <span class="etiqueta">Por dentro do bolo</span>
+    <h2>Bolo Avelã &amp; Framboesa, <em>camada por camada.</em></h2>
+    <p>Toque em cada camada para ver o que vai nela.</p>
+  </div>
+  <div class="camadas__palco" id="camadasPalco">
+    <img class="camadas__bolo" src="assets/img/bolo-avela-framboesa.webp" alt="Bolo cortado mostrando as camadas: brownie, crocante, mousse de avelã, geleia de framboesa e chantilly" width="1400" height="1050">
+    <svg class="camadas__linhas" id="camadasLinhas" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true"></svg>
+  </div>
+  <ol class="camadas__lista" id="camadasLista"></ol>
+</section>
+
+<!-- 6. VITRINE EM ÓRBITA -->
+<section class="vitrine" id="vitrine">
+  <div class="vitrine__topo">
+    <span class="etiqueta">Vitrine</span>
+    <h2>Escolha com os olhos, <em>encomende pelo WhatsApp.</em></h2>
+    <div class="vitrine__filtros" id="filtros" role="tablist" aria-label="Filtrar produtos">
+      <button class="chip is-on" data-filtro="todos" role="tab" aria-selected="true">Todos</button>
+      <button class="chip" data-filtro="bolos" role="tab" aria-selected="false">Bolos</button>
+      <button class="chip" data-filtro="cheesecakes" role="tab" aria-selected="false">Cheesecakes</button>
+      <button class="chip" data-filtro="festa" role="tab" aria-selected="false">Festa</button>
+      <button class="chip" data-filtro="cafe" role="tab" aria-selected="false">Café</button>
+    </div>
+    <div class="vitrine__modo">
+      <button class="modo is-on" data-modo="orbita">Em órbita</button>
+      <button class="modo" data-modo="grade">Em grade</button>
+    </div>
+  </div>
+  <div class="orbita" id="orbita">
+    <div class="orbita__cena" id="orbitaCena"></div>
+    <button class="orbita__seta orbita__seta--ant" id="orbitaAnt" aria-label="Produto anterior">←</button>
+    <button class="orbita__seta orbita__seta--prox" id="orbitaProx" aria-label="Próximo produto">→</button>
+    <p class="orbita__dica">Arraste, use as setas ou clique em um doce</p>
+  </div>
+  <div class="grade" id="grade" hidden></div>
+</section>
+
+<!-- 7. CALDA EM MOVIMENTO -->
+<section class="calda">
+  <video class="calda__video" id="caldaVideo" muted loop playsinline preload="none" poster="assets/img/cheesecake-basco.webp">
+    <source src="assets/video/calda.mp4" type="video/mp4">
+  </video>
+  <div class="calda__texto">
+    <span class="etiqueta">Cheesecake basco com doce de leite</span>
+    <p class="calda__frase">A calda é feita aqui,<br><em>no mesmo dia.</em></p>
+    <button class="btn btn--nata" data-open-form data-produto="Cheesecake basco">Quero esse cheesecake</button>
+  </div>
+</section>
+
+<!-- 8. COMO FUNCIONA -->
+<section class="passos" id="como">
+  <span class="etiqueta">Como encomendar</span>
+  <h2>Três passos, <em>sem complicação.</em></h2>
+  <ol class="passos__lista">
+    <li><span class="passos__n">1</span><h3>Conte sobre a festa</h3><p>Responda o formulário: ocasião, data, número de pessoas e o que você quer.</p></li>
+    <li><span class="passos__n">2</span><h3>A gente responde</h3><p>No WhatsApp, enviamos sugestões, tamanhos e o valor certinho.</p></li>
+    <li><span class="passos__n">3</span><h3>Retire ou receba</h3><p>Combinado o pedido, você retira na loja ou recebe em casa.</p></li>
+  </ol>
+</section>
+
+<!-- 9. CHAMADA FINAL -->
+<section class="final">
+  <svg class="final__flor" id="finalFlor" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+  <h2>Vamos montar o doce <em>da sua festa?</em></h2>
+  <button class="btn btn--nata btn--grande" data-open-form>Começar minha encomenda</button>
+</section>
+
+</main>
+
+<footer class="rodape">
+  <img src="assets/brand/dalia_horizontal_negativa.svg" alt="Dália Confeitaria &amp; Café" width="190" height="78">
+  <p>Confeitaria boutique e café. Encomendas com 3 dias de antecedência.</p>
+  <p class="rodape__nota">Projeto de teste da Concept Agência. Marca, produtos e preços são fictícios. Fotos e vídeos gerados por IA.</p>
+</footer>
+
+<!-- botão flutuante -->
+<button class="flutuante" data-open-form aria-label="Encomendar pelo WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4C9.4 4 4 9 4 15.2c0 2.3.7 4.4 2 6.2L4.6 27l5.9-1.6c1.7.9 3.5 1.3 5.5 1.3 6.6 0 12-5 12-11.2S22.6 4 16 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11.5 11.5c.3-.7.7-.8 1.1-.8h.8c.3 0 .6.1.8.6l1 2.4c.1.3 0 .6-.2.9l-.7.8c.6 1.3 1.8 2.5 3.1 3.1l.8-.7c.3-.2.6-.3.9-.2l2.4 1c.4.2.6.5.6.8v.8c0 .4-.1.8-.8 1.1-.8.4-2.4.5-4.6-.6-2.1-1-3.9-2.8-4.9-4.9-1.1-2.2-1-3.8-.6-4.6z" fill="currentColor"/></svg>
+  <span>Encomendar</span>
+</button>
+
+<!-- detalhe do produto -->
+<div class="detalhe" id="detalhe" role="dialog" aria-modal="true" aria-labelledby="detNome" hidden>
+  <div class="detalhe__fundo" data-fechar></div>
+  <article class="detalhe__caixa">
+    <button class="fechar" data-fechar aria-label="Fechar">×</button>
+    <div class="detalhe__midia" id="detMidia"></div>
+    <div class="detalhe__info">
+      <span class="etiqueta" id="detTag"></span>
+      <h3 id="detNome"></h3>
+      <p id="detDesc"></p>
+      <ul class="detalhe__dados" id="detDados"></ul>
+      <div class="detalhe__botoes">
+        <button class="btn btn--cacau" id="detQuero">Quero este doce</button>
+        <button class="btn btn--linha" data-fechar>Voltar à vitrine</button>
+      </div>
+    </div>
+  </article>
+</div>
+
+<!-- formulário: a dália floresce a cada resposta -->
+<div class="form" id="form" role="dialog" aria-modal="true" aria-labelledby="formTitulo" hidden>
+  <div class="form__fundo"></div>
+  <div class="form__caixa">
+    <button class="fechar" id="formFechar" aria-label="Fechar formulário">×</button>
+    <aside class="form__flor">
+      <svg id="formFlor" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+      <p class="form__progresso" id="formProgresso">Pétala 1 de 8</p>
+    </aside>
+    <div class="form__corpo">
+      <h2 class="sr" id="formTitulo">Montar encomenda</h2>
+      <div class="form__passo" id="formPasso" aria-live="polite"></div>
+      <div class="form__nav" id="formNav">
+        <button class="btn btn--linha" id="formVoltar">Voltar</button>
+        <button class="btn btn--cacau" id="formAvancar">Continuar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/dados.js"></script>
+<script src="js/flor.js"></script>
+<script src="js/main.js"></script>
+<script src="js/form.js"></script>
+</body>
+</html>
