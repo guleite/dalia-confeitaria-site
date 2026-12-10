@@ -317,4 +317,10 @@
     const b = e.target.closest('[data-open-form]'); if (!b) return;
     e.preventDefault(); window.abrirFormulario(b.dataset.produto);
   });
+  // veio da vitrine 3D com ?produto=: abre o formulário já com o doce marcado
+  const pedido = new URLSearchParams(location.search).get('produto');
+  if (pedido && D.produtos.some(p => p.nome === pedido)) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    window.abrirFormulario(pedido);
+  }
 })();

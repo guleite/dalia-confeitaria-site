@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolo de pistache · Dália Confeitaria &amp; Café</title>
+<meta name="description" content="Bolos e cheesecakes da Dália, girando de verdade na tela.">
+<meta name="theme-color" content="#FFFBF6">
+<link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/CormorantGaramond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/Jost.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vitrine.css">
+</head>
+<body>
+
+<header class="cab">
+  <a class="cab__voltar" href="../#vitrine"><span aria-hidden="true">←</span> Voltar ao site</a>
+  <a class="cab__logo" href="../" aria-label="Dália, início"><img src="../assets/brand/dalia_horizontal_principal.svg" alt="Dália Confeitaria &amp; Café" width="150" height="62"></a>
+  <a class="cab__cta" id="cabCta" href="../">Encomendar</a>
+</header>
+
+<main>
+  <!-- 1. o bolo sobe girando enquanto o título fica para trás -->
+  <section class="heroi" id="heroi">
+    <div class="heroi__palco" id="palco">
+      <h1 class="heroi__titulo" id="titulo"><span class="heroi__l1" id="tituloL1">Bolo de</span><span class="heroi__l2" id="tituloL2">Pistache</span></h1>
+      <p class="heroi__meta heroi__meta--esq" id="metaEsq">Bolos <br>sob encomenda</p>
+      <p class="heroi__meta heroi__meta--dir">Feito à mão<br>no dia da entrega</p>
+      <div class="heroi__bolo" id="bolo">
+        <canvas id="boloCanvas" width="720" height="720" role="img" aria-label="Bolo de pistache girando"></canvas>
+      </div>
+      <p class="heroi__dica" id="dica">Arraste para girar</p>
+    </div>
+  </section>
+
+  <!-- 2. descrição -->
+  <section class="intro">
+    <img class="intro__flor" src="../assets/brand/dalia_simbolo_principal.svg" alt="" width="34" height="34">
+    <p class="intro__texto" id="desc"></p>
+    <img class="intro__flor" src="../assets/brand/dalia_simbolo_principal.svg" alt="" width="34" height="34">
+  </section>
+
+  <!-- 3. dados do bolo -->
+  <section class="dados">
+    <div class="dados__grade" id="dados"></div>
+    <a class="botao" id="cta" href="../">Quero este bolo</a>
+  </section>
+
+  <!-- 4. outros doces -->
+  <section class="outros">
+    <h2 class="outros__titulo">Outros <em>doces</em></h2>
+    <div class="outros__lista" id="outros"></div>
+    <a class="outros__todos" href="../#vitrine">Ver a vitrine completa</a>
+  </section>
+</main>
+
+<footer class="rodape">
+  <img src="../assets/brand/dalia_simbolo_principal.svg" alt="" width="40" height="40">
+  <p>Dália Confeitaria &amp; Café · marca fictícia criada pela Concept Agência para teste.</p>
+</footer>
+
+<script src="vitrine.js"></script>
+</body>
+</html>
