@@ -73,7 +73,7 @@
       chave: 'produtos',
       html: () => `<span class="etiqueta">Pétala 5 · Doces</span>
         <h3>O que não pode faltar?</h3><p class="ajuda">Pode escolher mais de um.</p>
-        <div class="opcoes">${D.produtos.map(p => `<button class="opcao" data-v="${p.nome}" aria-pressed="${st.produtos.includes(p.nome)}"><img src="assets/img/${p.img}-p.webp" alt="">${p.nome}</button>`).join('')}</div>
+        <div class="opcoes opcoes--fotos">${D.produtos.map(p => `<button class="opcao" data-v="${p.nome}" aria-pressed="${st.produtos.includes(p.nome)}"><img src="assets/img/${p.img}-p.webp" alt="">${p.nome}</button>`).join('')}</div>
         <p class="erro" id="fErro"></p>`,
       montar: () => {
         $$('.opcao', passoEl).forEach(b => b.addEventListener('click', () => {

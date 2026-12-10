@@ -32,105 +32,102 @@
   let ultimoY = 0;
   const topo = $('#topo');
 
-  /* ---------- 1. herói: quadros do vídeo seguem a rolagem ---------- */
-  const N_FLOR = 73;
-  const canvas = $('#heroCanvas'), ctx = canvas.getContext('2d');
-  const quadros = [];
-  let quadroAtual = -1, corFundo = '#EAE0D3';
-  const src = i => `assets/flor/f${String(i + 1).padStart(3, '0')}.webp`;
-  function carregarQuadro(i) {
-    if (quadros[i]) return quadros[i];
-    const im = new Image(); im.decoding = 'async'; im.src = src(i);
-    quadros[i] = im; return im;
-  }
-  const primeiro = carregarQuadro(0);
-  primeiro.onload = () => {
-    // cor do linho, para emendar a imagem com o fundo no celular
-    const c = document.createElement('canvas'); c.width = 8; c.height = 8;
-    const x = c.getContext('2d'); x.drawImage(primeiro, 0, 0, primeiro.width, 30, 0, 0, 8, 8);
-    const d = x.getImageData(0, 0, 8, 8).data; let r = 0, g = 0, b = 0;
-    for (let k = 0; k < d.length; k += 4) { r += d[k]; g += d[k + 1]; b += d[k + 2]; }
-    const n = d.length / 4; corFundo = `rgb(${r / n | 0},${g / n | 0},${b / n | 0})`;
-    carregou = true; sair(); desenhar(0, true);
-    for (let i = 1; i < N_FLOR; i++) carregarQuadro(i);
-  };
-  primeiro.onerror = () => { carregou = true; sair(); };
+  /* ---------- 1. herói: o bolo se monta camada por camada ---------- */
+  // medidas da imagem original (2048 px de altura) de onde as camadas foram recortadas
+  const IW = 1360, IH = 2048, SVG = 'http://www.w3.org/2000/svg';
+  const PECAS = [ // de baixo para cima; dx/dy = quanto cada camada desce para encaixar; a = altura da linha
+    { n: 'base', l: 53, t: 1410, r: 1304, b: 2045, dx: 0, dy: 0, a: 1625, nome: 'Massa de chocolate' },
+    { n: 'framboesa', l: 221, t: 1155, r: 1134, b: 1402, dx: 3.5, dy: 255, a: 1290, nome: 'Geleia de framboesa', j: [.04, .3] },
+    { n: 'baunilha', l: 214, t: 852, r: 1135, b: 1137, dx: 7, dy: 430, a: 1000, nome: 'Pão de ló de baunilha', j: [.22, .48] },
+    { n: 'pistache', l: 228, t: 570, r: 1127, b: 838, dx: 7.5, dy: 602, a: 710, nome: 'Creme de pistache', j: [.4, .66] },
+    { n: 'topo', l: 199, t: 5, r: 1146, b: 547, dx: 9.5, dy: 844, a: 330, nome: 'Buttercream e dálias de chantilly', j: [.58, .88] },
+  ];
+  const heroi = $('.heroi'), palco = $('#heroiPalco'), area = $('#heroiArea'), bolo = $('#bolo');
+  const receita = $('#receita'), linhasHeroi = $('#heroiLinhas');
+  let prontas = 0;
+  PECAS.forEach((p, i) => {
+    const im = new Image();
+    im.className = 'bolo__peca'; im.alt = ''; im.draggable = false; im.decoding = 'async';
+    im.style.left = (p.l / IW * 100) + '%'; im.style.top = (p.t / IH * 100) + '%'; im.style.width = ((p.r - p.l) / IW * 100) + '%';
+    im.onload = im.onerror = () => { if (++prontas === PECAS.length) { carregou = true; sair(); } };
+    im.src = `assets/montagem/${p.n}.webp`;
+    bolo.appendChild(im); p.el = im; p.lp = i ? 0 : 1;
+  });
   setTimeout(() => { carregou = true; sair(); }, 4000);
+  [...PECAS].reverse().forEach(p => {
+    const li = document.createElement('li');
+    li.innerHTML = `<i></i><span>${p.nome}</span>`;
+    if (!p.j) li.classList.add('feita');
+    receita.appendChild(li); p.li = li;
+    const path = document.createElementNS(SVG, 'path'), dot = document.createElementNS(SVG, 'circle');
+    dot.setAttribute('r', 4); linhasHeroi.append(path, dot); p.path = path; p.dot = dot;
+  });
 
-  function ajustarCanvas() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;
-    quadroAtual = -1; desenhar(alvoQuadro, true);
-  }
-  let alvoQuadro = 0;
-  function desenhar(i, forca) {
-    i = clamp(Math.round(i), 0, N_FLOR - 1);
-    let im = quadros[i];
-    if (!im || !im.complete || !im.naturalWidth) { // usa o quadro pronto mais próximo
-      for (let k = 1; k < N_FLOR; k++) {
-        const a = quadros[i - k], b = quadros[i + k];
-        if (a && a.complete && a.naturalWidth) { im = a; break; }
-        if (b && b.complete && b.naturalWidth) { im = b; break; }
-      }
-    }
-    if (!im || !im.naturalWidth || (!forca && i === quadroAtual)) return;
-    quadroAtual = i;
-    const W = canvas.width, H = canvas.height, iw = im.naturalWidth, ih = im.naturalHeight;
-    ctx.fillStyle = corFundo; ctx.fillRect(0, 0, W, H);
-    let s, x, y;
-    if (W / H < .9) { // retrato: o bolo na metade de baixo
-      s = Math.max((H * .6) / ih, (W * 1.5) / iw);
-      x = W / 2 - iw * s / 2; y = H * .69 - ih * s / 2;
-    } else { // paisagem: o bolo à direita, o texto à esquerda
-      s = Math.max(H * 1.04 / ih, (W * .62) / iw);
-      x = W * .64 - iw * s / 2; x = Math.min(x, W - iw * s + W * .08); y = (H - ih * s) / 2;
-    }
-    ctx.drawImage(im, x, y, iw * s, ih * s);
-    if (x > 0) { // emenda suave à esquerda
-      const k = 180 * (W / canvas.clientWidth);
-      const g = ctx.createLinearGradient(x, 0, x + k, 0);
-      g.addColorStop(0, corFundo); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(x - 1, 0, k + 1, H);
-    }
-    const dir = x + iw * s;
-    if (dir < W) {
-      const k = 180 * (W / canvas.clientWidth);
-      const g = ctx.createLinearGradient(dir - k, 0, dir, 0);
-      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, corFundo);
-      ctx.fillStyle = g; ctx.fillRect(dir - k, 0, k + 1, H);
-      ctx.fillStyle = corFundo; ctx.fillRect(dir, 0, W - dir, H);
-    }
-    if (y > 0) { // emenda suave no topo
-      const g = ctx.createLinearGradient(0, y, 0, y + 140 * (W / canvas.clientWidth));
-      g.addColorStop(0, corFundo); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, y - 1, W, 141 * (W / canvas.clientWidth));
-    }
-  }
-
-  const heroi = $('.heroi'), falas = $$('.fala');
-  const janelas = [[-.2, .16], [.2, .4], [.44, .64], [.74, 1.2]];
+  const easeBack = t => 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2);
+  const easeIO = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  let pAlvo = 0, pSuave = 0, mx = 0, my = 0, mxS = 0, myS = 0, floresceu = false;
+  palco.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5;
+  });
   function rolarHeroi() {
-    const r = heroi.getBoundingClientRect();
     const total = heroi.offsetHeight - innerHeight;
-    const p = clamp(-r.top / total, 0, 1);
-    alvoQuadro = clamp(p / .78, 0, 1) * (N_FLOR - 1);
-    falas.forEach((f, i) => {
-      const [a, b] = janelas[i];
-      const entra = clamp((p - a) / .06, 0, 1), sai = clamp((b - p) / .06, 0, 1);
-      const v = Math.min(entra, sai);
-      f.style.opacity = v;
-      f.style.transform = `translateY(${(1 - v) * (p < (a + b) / 2 ? 30 : -30)}px)`;
-      f.style.visibility = v > 0 ? 'visible' : 'hidden';
-    });
-    $('.heroi__rolar').style.opacity = 1 - clamp(p / .08, 0, 1);
+    pAlvo = clamp(-heroi.getBoundingClientRect().top / total / .92, 0, 1);
+    $('.heroi__rolar').style.opacity = 1 - clamp(pAlvo / .06, 0, 1);
   }
-  let quadroSuave = 0;
-  (function loopHeroi() {
-    quadroSuave = lerp(quadroSuave, alvoQuadro, .18);
-    if (Math.abs(quadroSuave - alvoQuadro) < .05) quadroSuave = alvoQuadro;
-    desenhar(quadroSuave);
-    requestAnimationFrame(loopHeroi);
-  })();
+  function quadroHeroi(t) {
+    pSuave = lerp(pSuave, pAlvo, .1);
+    mxS = lerp(mxS, mx, .05); myS = lerp(myS, my, .05);
+    const hC = bolo.offsetHeight, s = hC / IH;
+    PECAS.forEach((p, i) => {
+      let e = 1;
+      if (p.j) { p.lp = clamp((pSuave - p.j[0]) / (p.j[1] - p.j[0]), 0, 1); e = p.lp >= 1 ? 1 : easeBack(p.lp); }
+      const solto = 1 - p.lp;
+      const flutua = calmo ? 0 : Math.sin(t / 1200 + i * 1.4) * 9 * solto;
+      const paralaxe = mxS * i * 16 * solto, giro = (i % 2 ? 2.2 : -2.2) * solto;
+      p.el.style.transform = `translate(${p.dx * s * e + paralaxe}px, ${p.dy * s * e + flutua}px) rotate(${giro}deg)`;
+      p.li.classList.toggle('feita', !p.j || p.lp >= .97);
+    });
+    // o conjunto fica centralizado e se aproxima quando o bolo termina
+    const topo = PECAS[4], eTopo = topo.lp >= 1 ? 1 : easeBack(topo.lp);
+    const topoAtual = topo.t + topo.dy * eTopo, centro = (topoAtual + 2045) / 2;
+    const empilhado = innerWidth <= 1020;
+    const zMax = empilhado ? Math.min(area.clientHeight * .96 / (1196 * s), area.clientWidth * .9 / (1251 * s), 1.75) : 1.16;
+    const z = 1 + (zMax - 1) * easeIO(topo.lp);
+    bolo.style.transform = `translate(-50%, -50%) translateY(${-(centro - IH / 2) * s * z}px) scale(${z}) rotateX(${myS * -5}deg) rotateY(${mxS * 8}deg)`;
+    $('#receitaFim').classList.toggle('vivo', topo.lp >= .97);
+    if (topo.lp >= .97 && !floresceu) { floresceu = true; chuvaDePetalas(topo.el); }
+    if (topo.lp < .5) floresceu = false;
+    // linhas ligando cada camada solta ao seu nome na receita
+    if (linhasHeroi.getBoundingClientRect().width && receita.offsetParent) {
+      const pr = palco.getBoundingClientRect();
+      PECAS.forEach(p => {
+        const ir = p.el.getBoundingClientRect(), lr = p.li.getBoundingClientRect();
+        const fy = (p.a - p.t) / (p.b - p.t);
+        const x1 = ir.right - ir.width * .03 - pr.left, y1 = ir.top + ir.height * fy - pr.top;
+        const x2 = lr.left - 10 - pr.left, y2 = lr.top + lr.height / 2 - pr.top;
+        p.path.setAttribute('d', `M${x1},${y1} C${x1 + 70},${y1} ${x2 - 70},${y2} ${x2},${y2}`);
+        p.dot.setAttribute('cx', x1); p.dot.setAttribute('cy', y1);
+        const v = p.j ? clamp(1 - p.lp * 1.4, 0, 1) : 0;
+        p.path.style.opacity = v; p.dot.style.opacity = v;
+      });
+    }
+  }
+  function chuvaDePetalas(el) {
+    if (calmo) return;
+    const r = el.getBoundingClientRect(), cores = ['#B9736D', '#D9A5A0', '#EBD3CC', '#BF9660'];
+    for (let k = 0; k < 26; k++) {
+      const p = document.createElement('i');
+      const x = r.left + r.width * (.2 + Math.random() * .6), y = r.top + r.height * .3;
+      p.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:11px;height:16px;border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;background:${cores[k % 4]};pointer-events:none;z-index:45`;
+      document.body.appendChild(p);
+      const ang = -Math.PI / 2 + (Math.random() - .5) * 2.4, d = 90 + Math.random() * 140;
+      p.animate([{ transform: 'translate(-50%,-50%) rotate(0)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${Math.cos(ang) * d}px), calc(-50% + ${Math.sin(ang) * d + 160}px)) rotate(${(Math.random() - .5) * 600}deg)`, opacity: 0 }],
+        { duration: 1600 + Math.random() * 900, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => p.remove();
+    }
+  }
+  (function loopHeroi(t) { quadroHeroi(t || 0); requestAnimationFrame(loopHeroi); })();
 
   /* ---------- 2. frase em curva ---------- */
   const curvaTexto = $('#curvaTexto'), curva = $('.curva');
@@ -161,18 +158,21 @@
     sabAtual = i; const s = D.sabores[i];
     $$('button', lista).forEach((b, k) => b.setAttribute('aria-pressed', k === i));
     aplicarCores(s);
-    const pal = $('#saborPalavra');
-    pal.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${-dir * 120}px)` }], { duration: 350, easing: 'ease-in', fill: 'forwards' })
-      .onfinish = () => { pal.textContent = s.palavra; pal.animate([{ opacity: 0, transform: `translateX(${dir * 120}px)` }, { opacity: 1, transform: 'translateX(0)' }], { duration: 600, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards' }); };
+    const nomeBox = $('#saborNomeBox');
+    nomeBox.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${-dir * 50}px)` }], { duration: 320, easing: 'ease-in', fill: 'forwards' })
+      .onfinish = () => {
+        $('#saborPalavra').textContent = s.palavra; $('#saborNome').textContent = s.nome;
+        $('#saborNum').textContent = `0${i + 1} / 0${D.sabores.length}`;
+        nomeBox.animate([{ opacity: 0, transform: `translateX(${dir * 50}px)` }, { opacity: 1, transform: 'translateX(0)' }], { duration: 600, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards' });
+      };
     sabImg.animate([{ opacity: 1, transform: 'translateY(0) rotate(0) scale(1)' }, { opacity: 0, transform: `translateY(60px) rotate(${dir * 14}deg) scale(.85)` }], { duration: 380, easing: 'ease-in', fill: 'forwards' })
       .onfinish = () => {
         sabImg.src = `assets/img/${s.img}.webp`; sabImg.alt = 'Fatia de ' + s.nome.toLowerCase();
         sabImg.animate([{ opacity: 0, transform: `translateY(-80px) rotate(${-dir * 18}deg) scale(.85)` }, { opacity: 1, transform: 'translateY(0) rotate(0) scale(1)' }], { duration: 800, easing: 'cubic-bezier(.22,1.2,.36,1)', fill: 'forwards' });
       };
-    const info = $('.sabores__info');
+    const info = $('#saborInfo');
     info.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 250, fill: 'forwards' }).onfinish = () => {
-      $('#saborNum').textContent = `0${i + 1} / 0${D.sabores.length}`;
-      $('#saborNome').textContent = s.nome; $('#saborDesc').textContent = s.desc; $('#saborPreco').textContent = s.preco;
+      $('#saborDesc').textContent = s.desc; $('#saborPreco').textContent = s.preco;
       $('#saborBtn').dataset.produto = s.nome;
       info.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, fill: 'forwards' });
     };
@@ -213,8 +213,8 @@
     if (!im || !im.complete || !im.naturalWidth || (i === giroQuadro && !forca)) return;
     giroQuadro = i;
     gx.clearRect(0, 0, gc.width, gc.height);
-    const s = gc.width / im.naturalWidth * 1.02;
-    gx.drawImage(im, (gc.width - im.naturalWidth * s) / 2, (gc.height - im.naturalHeight * s) / 2 + 10, im.naturalWidth * s, im.naturalHeight * s);
+    const s = gc.width / im.naturalWidth * .84; // menor que o visor, para o bolo caber inteiro no círculo
+    gx.drawImage(im, (gc.width - im.naturalWidth * s) / 2, (gc.height - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s);
     $('#giroRange').value = i / (N_GIRO - 1) * 100;
   }
   const visor = $('#giroVisor');
@@ -234,14 +234,14 @@
   })();
 
   /* ---------- 5. por dentro do bolo ---------- */
-  const palco = $('#camadasPalco'), linhas = $('#camadasLinhas'), camLista = $('#camadasLista'), camSec = $('#camadas');
+  const camPalco = $('#camadasPalco'), linhas = $('#camadasLinhas'), camLista = $('#camadasLista'), camSec = $('#camadas');
   const ns = 'http://www.w3.org/2000/svg';
   D.camadas.forEach((c, i) => {
     const ponto = document.createElement('span'); ponto.className = 'camadas__ponto';
-    ponto.style.left = c.x + '%'; ponto.style.top = c.y + '%'; palco.appendChild(ponto);
+    ponto.style.left = c.x + '%'; ponto.style.top = c.y + '%'; camPalco.appendChild(ponto);
     const linha = document.createElementNS(ns, 'line');
-    linha.setAttribute('x1', c.x); linha.setAttribute('y1', c.y * .75);
-    linha.setAttribute('x2', c.lado === 'esq' ? -4 : 104); linha.setAttribute('y2', c.cy * .75);
+    linha.setAttribute('x1', c.x); linha.setAttribute('y1', c.y * .875);
+    linha.setAttribute('x2', c.lado === 'esq' ? -4 : 104); linha.setAttribute('y2', c.cy * .875);
     linha.style.transitionDelay = (i * .15) + 's';
     linhas.appendChild(linha);
     const li = document.createElement('li');
@@ -254,14 +254,14 @@
   });
   function posicionarCamadas() {
     $$('.cam').forEach(b => {
-      if (mobile()) { b.style.left = b.style.right = b.style.top = ''; return; }
-      const pr = palco.getBoundingClientRect(), sr = camSec.getBoundingClientRect();
+      if (mobile()) { b.style.left = b.style.right = b.style.top = b.style.marginTop = ''; return; }
+      const pr = camPalco.getBoundingClientRect(), sr = camSec.getBoundingClientRect();
       const top = pr.top - sr.top + pr.height * b._cy / 100;
       b.style.top = top + 'px'; b.style.marginTop = (-b.offsetHeight / 2) + 'px';
       if (b._lado === 'esq') { b.style.left = (pr.left - sr.left - 250) + 'px'; } else { b.style.left = (pr.right - sr.left + 20) + 'px'; }
     });
   }
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) camSec.classList.add('vivo'); }, { threshold: .3 }).observe(palco);
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) camSec.classList.add('vivo'); }, { threshold: .3 }).observe(camPalco);
 
   /* ---------- 6. vitrine em órbita ---------- */
   const cena = $('#orbitaCena'), orbita = $('#orbita'), grade = $('#grade');
@@ -332,7 +332,7 @@
     const p = D.produtos[i]; detProduto = p; ultimoFoco = document.activeElement;
     $('#detTag').textContent = p.tag; $('#detNome').textContent = p.nome; $('#detDesc').textContent = p.desc;
     $('#detDados').innerHTML = p.dados.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
-    const m = $('#detMidia');
+    const m = $('#detMidia'); m.style.aspectRatio = '';
     const foto = `assets/img/${p.img}.webp`;
     m.innerHTML = `<img src="${foto}" alt="${p.nome}"><div class="lupa" style="background-image:url(${foto})"></div>`;
     if (p.extra) {
@@ -340,7 +340,7 @@
       b.className = 'btn btn--nata detalhe__extra'; b.textContent = p.extra.rotulo;
       b.addEventListener('click', () => {
         if (p.extra.tipo === 'video') {
-          m.innerHTML = `<video src="${p.extra.src}" autoplay muted loop playsinline></video>`;
+          m.style.aspectRatio = '3 / 4'; m.innerHTML = `<video src="${p.extra.src}" autoplay muted loop playsinline></video>`;
         } else { fecharDetalhe(); document.getElementById(p.extra.tipo === 'giro' ? 'giro' : 'camadas').scrollIntoView({ behavior: 'smooth' }); }
       });
       m.appendChild(b);
@@ -385,7 +385,7 @@
     ff.grupo.setAttribute('transform', `rotate(${(innerHeight - fr.top) * .06})`);
   }
   addEventListener('scroll', () => requestAnimationFrame(rolar), { passive: true });
-  addEventListener('resize', () => { ajustarCanvas(); posicionarCamadas(); rolar(); });
-  ajustarCanvas(); posicionarCamadas(); rolar();
+  addEventListener('resize', () => { posicionarCamadas(); rolar(); });
+  posicionarCamadas(); rolar();
   addEventListener('load', posicionarCamadas);
 })();

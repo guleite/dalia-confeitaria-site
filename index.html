@@ -11,6 +11,8 @@
   <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
   <link rel="preload" href="fonts/CormorantGaramond.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/Jost.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/montagem/base.webp" as="image">
+  <link rel="preload" href="assets/montagem/topo.webp" as="image">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -36,25 +38,30 @@
 
 <main>
 
-<!-- 1. HERÓI: o chantilly vira flor conforme a pessoa rola -->
+<!-- 1. HERÓI: o bolo se monta camada por camada -->
 <section class="heroi" id="inicio">
-  <div class="heroi__palco">
-    <canvas class="heroi__canvas" id="heroCanvas" aria-label="Chantilly sendo confeitado em forma de dália sobre um bolo"></canvas>
-    <div class="heroi__veu"></div>
-    <div class="heroi__falas">
-      <p class="fala fala--1"><span class="etiqueta">Dália · Confeitaria &amp; Café</span>Começa com um bolo liso.</p>
-      <p class="fala fala--2">Pétala por pétala,<br><em>o chantilly vira flor.</em></p>
-      <p class="fala fala--3">Cada doce é montado à mão,<br><em>para a sua festa.</em></p>
-      <div class="fala fala--4">
-        <h1>Doces que viram <em>lembrança.</em></h1>
-        <p class="heroi__sub">Bolos, cheesecakes, docinhos para festa e cafés especiais. Sob encomenda.</p>
-        <div class="heroi__botoes">
-          <button class="btn btn--cacau" data-open-form>Montar minha encomenda</button>
-          <a class="btn btn--linha" href="#vitrine">Ver a vitrine</a>
-        </div>
+  <div class="heroi__palco" id="heroiPalco">
+    <div class="heroi__texto">
+      <span class="etiqueta">Dália · Confeitaria &amp; Café</span>
+      <h1>Doces que viram <em>lembrança.</em></h1>
+      <p class="heroi__sub">Bolos, cheesecakes, docinhos para festa e cafés especiais. Sob encomenda.</p>
+      <div class="heroi__botoes">
+        <button class="btn btn--cacau" data-open-form>Montar minha encomenda</button>
+        <a class="btn btn--linha" href="#vitrine">Ver a vitrine</a>
       </div>
     </div>
-    <div class="heroi__rolar"><span>Role para a flor nascer</span><i></i></div>
+    <div class="heroi__area" id="heroiArea">
+      <div class="bolo" id="bolo" role="img" aria-label="Bolo sendo montado camada por camada: massa de chocolate, geleia de framboesa, pão de ló, creme de pistache e cobertura com dálias de chantilly">
+        <div class="bolo__sombra"></div>
+      </div>
+    </div>
+    <svg class="heroi__linhas" id="heroiLinhas" aria-hidden="true"></svg>
+    <div class="receita">
+      <span class="etiqueta">O que vai no bolo</span>
+      <ol id="receita"></ol>
+      <p class="receita__fim" id="receitaFim">Pronto. Montado à mão, <em>camada por camada.</em></p>
+    </div>
+    <div class="heroi__rolar"><span>Role para montar o bolo</span><i></i></div>
   </div>
 </section>
 
@@ -66,16 +73,18 @@
   </svg>
 </section>
 
-<!-- 3. SABORES: cor, palavra e fatia mudam juntos -->
-<section class="sabores" id="sabores" data-sabor="0">
+<!-- 3. SABORES: nome à esquerda, fatia no centro, detalhes à direita -->
+<section class="sabores" id="sabores">
   <div class="sabores__palco">
-    <p class="sabores__palavra" id="saborPalavra" aria-hidden="true">Pistache</p>
+    <div class="sabores__nome" id="saborNomeBox">
+      <span class="etiqueta" id="saborNum">01 / 04</span>
+      <p class="sabores__palavra" id="saborPalavra">Pistache</p>
+      <h2 id="saborNome">Bolo de pistache</h2>
+    </div>
     <div class="sabores__fatia">
       <img id="saborImg" src="assets/img/fatia-pistache.webp" alt="Fatia de bolo de pistache" width="820" height="780">
     </div>
-    <div class="sabores__info">
-      <span class="etiqueta" id="saborNum">01 / 04</span>
-      <h2 id="saborNome">Bolo de pistache</h2>
+    <div class="sabores__info" id="saborInfo">
       <p id="saborDesc">Três camadas de massa de pistache, creme de pistache e cobertura com pistache picado.</p>
       <p class="sabores__preco" id="saborPreco">Fatia R$ 26 · Inteiro a partir de R$ 220</p>
       <button class="btn btn--cacau" id="saborBtn" data-open-form data-produto="Bolo de pistache">Quero esse sabor</button>
@@ -99,7 +108,7 @@
   </div>
   <div class="giro__visor" id="giroVisor">
     <div class="giro__disco" aria-hidden="true"></div>
-    <canvas id="giroCanvas" width="900" height="900" aria-label="Bolo Dália girando. Arraste para os lados para girar."></canvas>
+    <canvas id="giroCanvas" width="1080" height="1080" aria-label="Bolo Dália girando. Arraste para os lados para girar."></canvas>
     <div class="giro__dica" id="giroDica"><span class="giro__mao"></span>Arraste para girar</div>
     <input type="range" class="giro__range" id="giroRange" min="0" max="100" value="0" aria-label="Girar o bolo">
   </div>
@@ -113,8 +122,8 @@
     <p>Toque em cada camada para ver o que vai nela.</p>
   </div>
   <div class="camadas__palco" id="camadasPalco">
-    <img class="camadas__bolo" src="assets/img/bolo-avela-framboesa.webp" alt="Bolo cortado mostrando as camadas: brownie, crocante, mousse de avelã, geleia de framboesa e chantilly" width="1400" height="1050">
-    <svg class="camadas__linhas" id="camadasLinhas" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <img class="camadas__bolo" src="assets/img/bolo-avela-camadas.webp" alt="Bolo cortado mostrando as camadas: brownie, crocante, mousse de avelã, geleia de framboesa e chantilly" width="1400" height="1225">
+    <svg class="camadas__linhas" id="camadasLinhas" viewBox="0 0 100 87.5" preserveAspectRatio="none" aria-hidden="true"></svg>
   </div>
   <ol class="camadas__lista" id="camadasLista"></ol>
 </section>

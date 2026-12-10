@@ -3,7 +3,7 @@
 Proposta de site para uma confeitaria boutique, feita pela Concept Agência como teste.
 A marca, os produtos e os preços são fictícios; fotos e vídeos foram gerados por IA.
 
-- Herói com o chantilly virando uma dália conforme a rolagem
+- Herói com o bolo sendo montado camada por camada conforme a rolagem, com a receita se completando ao lado
 - Sabores com cor, palavra e fatia que mudam juntos
 - Bolo que gira ao arrastar
 - Bolo por dentro, camada por camada
